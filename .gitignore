@@ -1,0 +1,42 @@
+# 패키지와 빌드 결과
+node_modules/
+dist/
+dev-dist/
+*.tsbuildinfo
+
+# 환경 변수와 비밀 값 (.env.example만 올림)
+.env
+.env.*
+!.env.example
+*.local
+
+# 작품 원문과 제작 중인 데이터 (Supabase에만 저장)
+/content/
+
+# Supabase CLI 임시 파일
+supabase/.temp/
+supabase/.branches/
+
+# 시험 결과
+coverage/
+test-results/
+playwright-report/
+.playwright-mcp/
+
+# 문서 백업 압축 파일
+/docs/*.zip
+
+# 로그
+*.log
+
+# 도구와 편집기
+.omc/
+.claude/settings.local.json
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# 운영체제
+.DS_Store
+Thumbs.db
+desktop.ini
