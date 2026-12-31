@@ -2,6 +2,7 @@ import { renderToString } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { expect, test } from 'vitest'
 import { App } from './App.tsx'
+import { MemberContext } from './memberContext.ts'
 
 test.each([
   ['/', '오늘의 한 쪽', '홈'],
@@ -11,7 +12,9 @@ test.each([
 ])('%s 화면과 현재 메뉴를 보여 준다', (path, content, menu) => {
   const html = renderToString(
     <MemoryRouter initialEntries={[path]}>
-      <App />
+      <MemberContext value={{ userId: 'me', email: 'me@example.com', role: 'admin' }}>
+        <App />
+      </MemberContext>
     </MemoryRouter>,
   )
   expect(html).toContain(content)

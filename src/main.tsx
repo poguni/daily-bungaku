@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter } from 'react-router'
 import { App } from './app/App.tsx'
+import { AuthGate } from './app/AuthGate.tsx'
 import './styles/themes.css'
 import './styles/app.css'
 
@@ -11,7 +12,9 @@ import('./styles/fonts.ts').catch(() => {})
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <HashRouter>
-      <App />
+      <AuthGate>
+        <App />
+      </AuthGate>
     </HashRouter>
   </StrictMode>,
 )
