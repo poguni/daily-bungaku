@@ -421,7 +421,7 @@ AI 검수를 그대로 믿지 않도록 먼저 시험합니다. 정상 문장에
 - 데이터베이스 용량과 요금제: 무료 요금제는 프로젝트당 500MB이며 모든 앱이 나누어 씀
 
 ### 7.4 데이터베이스 변경 관리
-여러 저장소에서 같은 프로젝트에 각자 마이그레이션을 올리면 이력이 충돌할 수 있습니다. **공용 마이그레이션 폴더 하나**에서 모든 앱의 변경을 관리합니다. 첫 앱인 지금은 이 저장소의 `supabase/migrations/`에 두고, 두 번째 앱을 시작할 때 공용 저장소로 옮깁니다. 파일 이름에도 `20270105_bungaku_init.sql`처럼 앱 이름을 넣습니다.
+여러 저장소에서 같은 프로젝트에 각자 마이그레이션을 올리면 이력이 충돌할 수 있습니다. **공용 마이그레이션 폴더 하나**에서 모든 앱의 변경을 관리합니다. 첫 앱인 지금은 이 저장소의 `supabase/migrations/`에 두고, 두 번째 앱을 시작할 때 공용 저장소로 옮깁니다. 파일 이름은 `20261231154312_bungaku_init.sql`처럼 Supabase가 기록한 이력 번호에 앱 이름을 붙입니다.
 
 ---
 
@@ -447,6 +447,7 @@ AI 검수를 그대로 믿지 않도록 먼저 시험합니다. 정상 문장에
 | `bungaku_edit_logs` | `id`, `work_id`, `target`, `before`, `after`, `reason`, `created_at` | 변경 이력 |
 
 - `text_type`은 `original`(원문) 또는 `adapted`(고쳐 쓴 글)입니다.
+- `kind`는 `word`(일반 단어) 또는 `archaic`(옛 표현)입니다.
 - `characters`에는 인물마다 처음 등장하는 회차를 넣어 줄거리 누설을 막습니다.
 - 회원에게는 `source_text`, 검수 기록, 변경 전 내용을 전달하지 않습니다. RLS는 행 단위라 열만 숨길 수 없으므로 `bungaku_work_sources`로 나눕니다. 회원에게 보여 줄 변경 내용은 `change_note_ko`에 따로 적습니다.
 
@@ -455,13 +456,15 @@ AI 검수를 그대로 믿지 않도록 먼저 시험합니다. 정상 문장에
 | 테이블 | 주요 열 | 용도 |
 |---|---|---|
 | `bungaku_readings` | `id`, `user_id`, `work_id`, `round_no`, `started_at`, `completed_at` | 작품별 읽기 회독 |
-| `bungaku_progress` | `reading_id`, `user_id`, `episode_id`, `last_sentence_id`, `completed_at`, `read_date` | 회차별 진행 |
+| `bungaku_progress` | `reading_id`, `user_id`, `episode_id`, `last_sentence_id`, `completed_at`, `read_date`, `updated_at` | 회차별 진행 |
 | `bungaku_known_words` | `user_id`, `base_form`, `reading`, `is_known`, `updated_at` | "알아요" 표시 |
 | `bungaku_cards` | `id`, `user_id`, `gloss_id`, `sentence_id`, `snapshot`, `created_at`, `deleted_at` | 복습 카드 |
 | `bungaku_review_logs` | `id`, `card_id`, `user_id`, `rating`, `reviewed_at` | 복습 기록 |
 | `bungaku_settings` | `user_id`, `preferences`, `updated_at` | 테마·화면·학습 설정 |
 
 카드에는 담을 당시의 단어와 문장을 `snapshot`으로 함께 저장합니다. 작품을 고치거나 내려도 카드는 남습니다.
+
+읽기 기록이 있는 작품과 회차는 지울 수 없습니다. 작품을 내릴 때는 `status`를 바꿉니다.
 
 `preferences`의 형식은 다음과 같습니다. 값은 처음 상태입니다.
 
