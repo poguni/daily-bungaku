@@ -1,0 +1,10 @@
+// DESIGN.md 4.3의 굵기만 가져온다. 화면에 나온 글자가 든 조각만 내려받는다.
+import '@fontsource/shippori-mincho/500.css'
+import '@fontsource/shippori-mincho/800.css'
+import '@fontsource/hahmlet/700.css'
+import '@fontsource/ibm-plex-sans-kr/400.css'
+import '@fontsource/ibm-plex-sans-kr/700.css'
+import '@fontsource/kaisei-decol/700.css'
+import '@fontsource/klee-one/600.css'
+import '@fontsource/gowun-batang/700.css'
+import '@fontsource/gowun-dodum/400.css'

@@ -1,0 +1,47 @@
+/* DESIGN.md 3장의 테마 변수. 컴포넌트에는 색을 직접 쓰지 않고 이 변수를 쓴다. */
+[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #0b1130;          /* 화면 바탕 */
+  --panel: #161f52;       /* 카드, 본문 바탕 */
+  --panel-2: #202b6b;     /* 한 단계 위의 면, 읽는 중인 문장 */
+  --ink: #f3f4ff;         /* 기본 글자 */
+  --muted: #b4bde6;       /* 보조 글자, 후리가나 */
+  --line: #3a478f;        /* 장식 구분선 */
+  --accent: #ffc857;      /* 주요 버튼, 현재 메뉴, 선택한 단어 */
+  --on-accent: #0b1130;   /* 강조색 위의 글자 */
+  --assist: #7fe0d6;      /* 단어 밑줄, 읽은 날, 초점 표시 */
+  --radius: 22px;
+  --border-width: 1px;
+  --font-ja-display: "Shippori Mincho", "Hiragino Mincho ProN", serif;
+  --font-ja-display-weight: 800;
+  --font-ja-text: "Shippori Mincho", "Hiragino Mincho ProN", serif;
+  --font-ja-text-weight: 500;
+  --font-ko-display: "Hahmlet", "Noto Serif KR", serif;
+  --font-ko-text: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  /* 작품 그림: 몸, 강조, 보조, 눈·무늬 */
+  --danger: #ff9d8a;
+  --art-1: #f3f4ff; --art-2: #ffc857; --art-3: #7fe0d6; --art-4: #0b1130;
+}
+
+[data-theme="pond"] {
+  color-scheme: light;
+  --bg: #dcefe8;
+  --panel: #f8fcfa;
+  --panel-2: #c8e4da;
+  --ink: #12332f;
+  --muted: #3f625b;
+  --line: #9fcabc;
+  --accent: #ab2c62;
+  --on-accent: #ffffff;
+  --assist: #1d6757;
+  --radius: 34px;
+  --border-width: 0px;
+  --font-ja-display: "Kaisei Decol", "Hiragino Mincho ProN", serif;
+  --font-ja-display-weight: 700;
+  --font-ja-text: "Klee One", "Hiragino Mincho ProN", serif;
+  --font-ja-text-weight: 600;
+  --font-ko-display: "Gowun Batang", "Noto Serif KR", serif;
+  --font-ko-text: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --danger: #a3291b;
+  --art-1: #1d6757; --art-2: #e8759f; --art-3: #e9b93a; --art-4: #f8fcfa;
+}
