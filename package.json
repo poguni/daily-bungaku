@@ -10,6 +10,8 @@
     "typecheck": "tsc -b",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
+    "content:check": "node scripts/content.ts check",
+    "content:push": "node --env-file=.env.local scripts/content.ts push",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "dependencies": {
