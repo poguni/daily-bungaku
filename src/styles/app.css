@@ -164,7 +164,8 @@ html, body { margin: 0; background: var(--bg); }
 .app .z0 .ja { font-size: 1.3125rem; }
 .app .z2 .ja { font-size: 1.9375rem; }
 .nb { white-space: nowrap; }
-.app .w { display: inline; max-width: calc(100% - 1.1em); white-space: normal; padding: 2px 0; border-radius: 4px; --under: calc(100% - 0.5lh + 0.75em); background: linear-gradient(var(--assist), var(--assist)) 1px var(--under) / calc(100% - 4px) 2px no-repeat; }
+.app .w { display: inline; max-width: calc(100% - 1.1em); white-space: normal; padding: 2px 0; border-radius: 4px; --under: calc(100% - 0.5lh + 0.75em); }
+.app .w.hard { background: linear-gradient(var(--assist), var(--assist)) 1px var(--under) / calc(100% - 4px) 2px no-repeat; }
 .app .w.old { background: radial-gradient(circle, var(--assist) 1.8px, transparent 2.1px) 1px calc(var(--under) + 2px) / 8px 6px repeat-x; background-clip: content-box; padding-right: 3px; margin-right: -3px; }
 .app .w:hover { background-color: var(--panel-2); }
 .app .w[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }

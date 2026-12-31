@@ -12,6 +12,8 @@ export interface Token {
   f?: [string, string][]
   /** 뜻풀이 id */
   g?: string
+  /** 레벨에 비해 어려운 단어. 본문에 밑줄을 긋는다 */
+  h?: true
 }
 
 export interface Sentence {

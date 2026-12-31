@@ -38,7 +38,7 @@ export function WordPanel({ ref, gloss, open, known, onKnown, onClose }: Props) 
           </button>
         </div>
       )}
-      <p className="hint">본문의 표시된 단어를 누르면 뜻이 나옵니다. 점선은 옛 표현입니다.</p>
+      <p className="hint">밑줄이 없는 단어도 누르면 뜻이 나옵니다. 밑줄은 어려운 단어, 점선은 옛 표현입니다.</p>
     </aside>
   )
 }

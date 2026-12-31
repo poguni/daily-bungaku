@@ -51,7 +51,7 @@ export const SentenceBlock = memo(function SentenceBlock({
             <span key={i} className="nb">
               <button
                 type="button"
-                className={`w${gloss.kind === 'archaic' ? ' old' : ''}`}
+                className={gloss.kind === 'archaic' ? 'w old' : token.h ? 'w hard' : 'w'}
                 aria-pressed={selected === i}
                 onClick={(event) => onSelect(sentence.id, i, gloss, event)}
               >

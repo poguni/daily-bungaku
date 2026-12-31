@@ -10,6 +10,8 @@ interface WorkFile {
   reading_fixes: WorkContent['reading_fixes']
   episodes: (Omit<Episode, 'id' | 'sentences'> & { file: string })[]
   questions_ko: string[]
+  /** 레벨에 비해 어려워 밑줄을 그을 단어(뜻풀이 이름). 옛 표현은 적지 않아도 점선이 붙는다 */
+  hard: string[]
   /** 이름: [기본형, 읽는 법, 뜻, 설명, 오늘날 표현]. 오늘날 표현이 있으면 옛 표현으로 본다 */
   glosses: Record<string, [string, string, string, string, string?]>
 }
@@ -45,6 +47,8 @@ export function loadWork(slug: string) {
     return gloss
   }
 
+  const hard = new Set(file.hard.map((key) => findGloss(key).id))
+
   const episodes = file.episodes.map(({ file: name, ...episode }): Episode => ({
     ...episode,
     id: stableId(slug, episode.episode_no),
@@ -52,6 +56,7 @@ export function loadWork(slug: string) {
     sentences: read(name).trimEnd().split(/\n\n+/).map((block, i) => {
       const [line, translation_ko = ''] = block.split('\n')
       const tokens = parseTokens(line, findGloss)
+      for (const token of tokens) if (token.g && hard.has(token.g)) token.h = true
       return {
         id: stableId(slug, episode.episode_no, i + 1),
         position: i + 1,

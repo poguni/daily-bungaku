@@ -295,7 +295,7 @@ await Promise.all([
 | `EpisodeRoute` | `.route` | 회차 목록. 가로(홈, 완료)와 세로(읽기) |
 | `EpisodeMark` | `.mk`, `.lot` | 읽음 / 오늘 / 아직. **테마별 그림** |
 | `BookSpine` | `.book`, `.spine`, `.info` | 책등을 누르면 펼쳐지고 소개, 진행률, 읽기, 기기 저장이 나옴 |
-| `WordToken` | `.w`, `.old` | 밑줄 = 뜻풀이 있음, 점선 = 옛 표현, `--accent` 바탕 = 선택됨 |
+| `WordToken` | `.w`, `.old` | 밑줄 = 어려운 단어, 점선 = 옛 표현, 표시 없음 = 뜻풀이는 있지만 쉬운 단어(누를 수 있음), `--accent` 바탕 = 선택됨 |
 | `SentenceBlock` | `.st`, `.ko` | 문장마다 해석, 듣기. 읽는 중에는 `--panel-2` 바탕 |
 | `WordPanel` | `.word` | 읽는 법, 단어, 뜻, 설명, 오늘날 표기, 알아요, 카드에 담기 |
 | `ReviewCard` | `.card`, `.rate` | 앞: 단어와 문장. 뒤: 읽는 법, 뜻, 해석, 평가 4단계 |
