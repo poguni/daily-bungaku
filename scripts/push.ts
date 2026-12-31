@@ -44,6 +44,12 @@ export async function pushWork({ id: work_id, file, content }: ReturnType<typeof
     }
 
     const { source_text, reading_fixes, episodes, glosses } = content
+    const { data: old, error: oldError } = await supabase
+      .from('bungaku_works')
+      .select('content_version')
+      .eq('id', work_id)
+      .maybeSingle()
+    if (oldError) throw new Error(`bungaku_works: ${oldError.message}`)
     await save('bungaku_works', { ...file.work, id: work_id })
     await save(
       'bungaku_work_sources',
@@ -58,6 +64,9 @@ export async function pushWork({ id: work_id, file, content }: ReturnType<typeof
       await removeOthers('bungaku_sentences', 'episode_id', row.id, sentences.map((s) => s.id))
     }
     await removeOthers('bungaku_glosses', 'work_id', work_id, glosses.map((g) => g.id))
+
+    // 버전이 커져야 이미 저장한 기기가 다시 받는다. 내용을 모두 바꾼 뒤 마지막에 올린다.
+    if (old) await save('bungaku_works', { ...file.work, id: work_id, content_version: old.content_version + 1 })
 
     // 저장된 값을 다시 읽어 보낸 값과 비교한다
     for (const { id, episode_no, sentences } of episodes) {
