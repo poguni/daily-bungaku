@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { readAozora } from './aozora.ts'
+import { readAozora, readCredits } from './aozora.ts'
 
 const file = (body: string) =>
   `題\r\n作者\r\n\r\n${'-'.repeat(30)}\r\n（例）例《れい》\r\n${'-'.repeat(30)}\r\n\r\n${body}\r\n\r\n底本：「本」\r\n`
@@ -126,4 +126,39 @@ test('잇달아 나온 후리가나는 앞 후리가나가 끝난 곳부터 붙�
     { start: 0, base: '或朝', reading: 'あるあさ' },
     { start: 2, base: '洞穴', reading: 'ほらあな' },
   ])
+})
+
+test('목록의 자리로 원문 파일에서 그 주석을 찾을 수 있다', () => {
+  const raw = file('　山《やま》》。\n［＃改ページ］\n※［＃「特のへん＋廴＋聿」、第3水準1-87-71］［＃「山」の左に「やま」のルビ］').replace(/\r\n/g, '\n')
+  const { unresolved, replaced, removed } = readAozora(raw)
+  const marks = [...unresolved, ...replaced, ...removed]
+  expect(marks).toHaveLength(4)
+  for (const { at, note } of marks) expect(raw.slice(at, at + note.length)).toBe(note)
+  // 머리말의 기호 설명이 아니라 본문의 자리다
+  expect(raw.slice(0, unresolved[0].at)).toContain('　山《やま》')
+  const plain = '題\n作者\n\n本文》。\n\n底本：「本」'
+  expect(plain.slice(readAozora(plain).unresolved[0].at)).toMatch(/^》。/)
+})
+
+test('저본과 입력자 정보를 읽는다', () => {
+  const footer = [
+    '底本：「新美南吉童話集」岩波文庫、岩波書店',
+    '　　　1996（平成8）年7月16日第1刷発行',
+    '底本の親本：「校定　全集」大日本図書',
+    '入力：大野晋',
+    '校正：伊藤祥',
+    '1999年3月2日公開',
+    '2011年4月27日修正',
+    '青空文庫作成ファイル：',
+  ].join('\r\n')
+  expect(readCredits(`題\r\n作者\r\n\r\n本文\r\n\r\n${footer}\r\n`)).toEqual({
+    library: '青空文庫',
+    base_book: '「新美南吉童話集」岩波文庫、岩波書店、1996（平成8）年7月16日第1刷発行',
+    parent_book: '「校定　全集」大日本図書',
+    input_by: '大野晋',
+    proofread_by: '伊藤祥',
+    published_on: '1999-03-02',
+    revised_on: '2011-04-27',
+  })
+  expect(readCredits('本文だけ')).toEqual({})
 })

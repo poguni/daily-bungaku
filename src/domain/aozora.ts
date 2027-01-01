@@ -6,7 +6,9 @@ export interface Ruby {
   reading: string
 }
 
-interface Mark {
+export interface Mark {
+  /** 원문 파일에서의 자리(줄바꿈은 한 글자로 센다) */
+  at: number
   /** 본문에서의 자리. 본문에서 뺀 줄에 있었으면 다음 문단의 시작 */
   start: number
   /** 원문에 적힌 그대로의 주석 */
@@ -81,31 +83,37 @@ function splitFile(file: string) {
     const end = main.trimStart().search(/\n[^\S\n]*\n/)
     if (end >= 0) [header, body] = [main.trimStart().slice(0, end), main.trimStart().slice(end)]
   }
-  return { header: header.split('\n').filter((line) => line.trim()), lines: body.split('\n') }
+  // 본문은 늘 main의 뒷부분이다
+  return { header: header.split('\n').filter((line) => line.trim()), lines: body.split('\n'), bodyAt: main.length - body.length }
 }
 
 /** 아오조라 문고 텍스트 파일을 읽는다. 해석하지 못한 표기는 지우지 않고 본문과 목록에 남긴다 */
 export function readAozora(file: string): AozoraText {
-  const { header, lines } = splitFile(file)
+  const { header, lines, bodyAt } = splitFile(file)
   const result: AozoraText = { text: '', rubies: [], header, headings: [], replaced: [], removed: [], unresolved: [] }
   let inHeading = false
+  let lineAt = bodyAt
 
   for (const line of lines) {
     // 글자 하나 또는 그대로 남긴 주석 하나가 한 칸이다
     const cells: { s: string; gaiji?: true }[] = []
     const rubies: { from: number; to: number; reading: string }[] = []
-    const marks: { at: number; add: (start: number) => void }[] = []
-    const mark = (add: (start: number) => void) => marks.push({ at: cells.length, add })
+    const marks: { cell: number; add: (start: number) => void }[] = []
+    let at = 0
+    const mark = (add: (place: { at: number; start: number }) => void) => {
+      const noteAt = at
+      marks.push({ cell: cells.length, add: (start) => add({ at: noteAt, start }) })
+    }
     const keep = (note: string, reason: string, gaiji?: true) => {
-      mark((start) => result.unresolved.push({ start, note, reason }))
+      mark((place) => result.unresolved.push({ ...place, note, reason }))
       cells.push({ s: note, gaiji })
     }
     const replace = (note: string, char: string) => {
-      mark((start) => result.replaced.push({ start, note, char }))
+      mark((place) => result.replaced.push({ ...place, note, char }))
       for (const s of char) cells.push({ s })
     }
     const remove = (note: string, kind: 'layout' | 'style' | 'memo') =>
-      mark((start) => result.removed.push({ start, note, kind }))
+      mark((place) => result.removed.push({ ...place, note, kind }))
 
     let bar: number | null = null
     let headingOf: string | null = null
@@ -113,6 +121,7 @@ export function readAozora(file: string): AozoraText {
 
     for (let i = 0; i < line.length; ) {
       const rest = line.slice(i)
+      at = lineAt + i
       if (/^※?［＃/.test(rest)) {
         const end = noteEnd(rest, rest[0] === '※' ? 1 : 0)
         if (end < 0) {
@@ -175,7 +184,7 @@ export function readAozora(file: string): AozoraText {
     const inBody = text.trim() !== '' && !isHeading && text.trim() !== headingOf
     const lineStart = result.text ? result.text.length + 1 : 0
     const offset = (cell: number) => lineStart + cells.slice(0, cell).reduce((sum, { s }) => sum + s.length, 0)
-    for (const { at, add } of marks) add(inBody ? offset(at) : lineStart)
+    for (const { cell, add } of marks) add(inBody ? offset(cell) : lineStart)
     if (inBody) {
       for (const { from, to, reading } of rubies)
         result.rubies.push({ start: offset(from), base: cells.slice(from, to).map((c) => c.s).join(''), reading })
@@ -183,6 +192,7 @@ export function readAozora(file: string): AozoraText {
     } else if (text.trim()) {
       result.headings.push({ start: lineStart, title: text.trim() })
     }
+    lineAt += line.length + 1
   }
   return result
 }
@@ -195,4 +205,29 @@ function baseStart(cells: { s: string; gaiji?: true }[], min: number) {
   const kind = start > min ? kindOf(cells[start - 1]) : -1
   if (kind >= 0) while (start > min && kindOf(cells[start - 1]) === kind) start--
   return start
+}
+
+/** 파일 끝의 저본과 입력자 정보를 읽는다. 적혀 있는 것만 돌려준다 */
+export function readCredits(file: string): Record<string, string> {
+  const all = file.replace(/\r\n?/g, '\n')
+  const start = all.search(/^底本：/m)
+  if (start < 0) return {}
+  const footer = all.slice(start)
+  // 저본 이름 아래에 들여 쓴 줄은 출판일이다
+  const entry = (name: string) =>
+    new RegExp(`^${name}：(.*(?:\\n\u3000+.*)*)`, 'm').exec(footer)?.[1].trim().replace(/\n\u3000+/g, '、')
+  const date = (kind: string) => {
+    const found = new RegExp(`^(\\d{4})年(\\d{1,2})月(\\d{1,2})日(?:${kind})`, 'm').exec(footer)
+    return found?.slice(1, 4).map((n) => n.padStart(2, '0')).join('-')
+  }
+  const credits = {
+    library: footer.includes('青空文庫') ? '青空文庫' : undefined,
+    base_book: entry('底本'),
+    parent_book: entry('底本の親本'),
+    input_by: entry('入力'),
+    proofread_by: entry('校正'),
+    published_on: date('公開|作成'),
+    revised_on: date('修正'),
+  }
+  return Object.fromEntries(Object.entries(credits).filter((pair): pair is [string, string] => Boolean(pair[1])))
 }

@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useMember } from '../../app/memberContext.ts'
 import { Segmented } from '../../components/Segmented.tsx'
 import { useDb } from '../../data/db.ts'
@@ -63,6 +63,15 @@ export function SettingsPage() {
             로그아웃
           </button>
         </section>
+        {role === 'admin' && (
+          <section className="tile">
+            <h2>관리자</h2>
+            <p className="sm">원문을 등록하고 작품 정보를 고칩니다. PC에서 쓰기 편하게 만들었습니다.</p>
+            <Link className="btn ghost" to="/admin">
+              작품 관리
+            </Link>
+          </section>
+        )}
       </div>
     </div>
   )

@@ -22,3 +22,17 @@ test.each([
   expect(current).toHaveLength(1)
   expect(current![0]).toContain(`<span>${menu}</span>`)
 })
+
+test.each([
+  ['admin', true],
+  ['member', false],
+] as const)('%s의 설정 화면에 작품 관리가 보이는지', (role, shown) => {
+  const html = renderToString(
+    <MemoryRouter initialEntries={['/settings']}>
+      <MemberContext value={{ userId: 'me', email: 'me@example.com', role }}>
+        <App />
+      </MemberContext>
+    </MemoryRouter>,
+  )
+  expect(html.includes('href="/admin"')).toBe(shown)
+})
