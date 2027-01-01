@@ -144,6 +144,8 @@ function checkSource(work: WorkContent, error: (where: string, message: string) 
     error('원문', `본문이 원문과 다릅니다: 「${text.slice(at, at + 12)}」 / 원문 「${source.text.slice(at, at + 12)}」`)
     return
   }
+  for (const { start, note, reason } of source.unresolved)
+    if (start < text.length) error('원문', `「${note}」: ${reason}`)
 
   const readings = new Map<number, [string, string]>()
   let position = 0

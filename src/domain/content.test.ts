@@ -73,6 +73,15 @@ test.each<[string, (work: WorkContent) => void, string]>([
   ['쓰이지 않는 뜻풀이', (w) => w.glosses.push({ ...w.glosses[0], id: 'extra' }), '쓰이지 않습니다'],
   ['뜻이 비어 있음', (w) => (w.glosses[0].meaning_ko = ''), '뜻이 없습니다'],
   ['옛 표현에 오늘날 표현이 없음', (w) => (w.glosses[1].modern_form = null), '오늘날 표현이 없습니다'],
+  [
+    '해석하지 못한 주석이 본문에 남음',
+    (w) => {
+      w.source_text = w.source_text.replace('しい。', 'しい。［＃なぞ］')
+      first(w).text_ja += '［＃なぞ］'
+      first(w).tokens.push({ s: '［＃なぞ］' })
+    },
+    '모르는 주석',
+  ],
   ['인용문이 본문에 없음', (w) => (w.episodes[0].quote_ja = '海が'), '인용문이'],
 ])('%s: 오류', (_name, breakIt, message) => {
   const work = sample()
