@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import type { Episode } from '../domain/content.ts'
-import { nextEpisodeNo } from '../domain/reading.ts'
+import { around, nextEpisodeNo } from '../domain/reading.ts'
 import { EpisodeMark } from '../theme/EpisodeMark.tsx'
 
 const LABELS = { done: '읽음', now: '오늘 읽을 차례', todo: '아직 읽지 않음' }
@@ -9,15 +9,18 @@ interface Props {
   workId: string
   episodes: Episode[]
   completed: Set<string>
-  currentNo: number
+  /** 지금 보고 있는 회차 */
+  currentNo?: number
+  /** 가로 목록. 다섯 회차까지만 보여 준다 */
+  across?: boolean
 }
 
-// 회차 목록(세로). 읽지 않은 회차의 제목은 줄거리를 미리 알리므로 감춘다.
-export function EpisodeRoute({ workId, episodes, completed, currentNo }: Props) {
+// 회차 목록. 읽지 않은 회차의 제목은 줄거리를 미리 알리므로 감춘다.
+export function EpisodeRoute({ workId, episodes, completed, currentNo, across = false }: Props) {
   const next = nextEpisodeNo(episodes, completed)
   return (
-    <ol className="route">
-      {episodes.map(({ id, episode_no, title_ko }) => {
+    <ol className={across ? 'route across' : 'route'}>
+      {(across ? around(episodes, next ?? 1) : episodes).map(({ id, episode_no, title_ko }) => {
         const state = completed.has(id) ? 'done' : episode_no === next ? 'now' : 'todo'
         return (
           <li key={id} className={`ep ${state}`}>

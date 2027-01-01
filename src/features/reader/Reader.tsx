@@ -1,18 +1,16 @@
 import { type MouseEvent, useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { EpisodeRoute } from '../../components/EpisodeRoute.tsx'
 import { Segmented } from '../../components/Segmented.tsx'
 import { useDb, type Work } from '../../data/db.ts'
-import { savePosition, setKnown, updatePreferences } from '../../data/records.ts'
+import { completeEpisode, savePosition, setKnown, updatePreferences } from '../../data/records.ts'
 import type { Episode, Gloss } from '../../domain/content.ts'
-import { wordKey } from '../../domain/reading.ts'
+import { FONT_SIZES, FURIGANA } from '../../domain/preferences.ts'
+import { nextEpisodeNo, wordKey } from '../../domain/reading.ts'
 import type { ReaderData } from './ReaderPage.tsx'
 import { SentenceBlock } from './SentenceBlock.tsx'
 import { useReadingPosition } from './useReadingPosition.ts'
 import { WordPanel } from './WordPanel.tsx'
-
-const FURIGANA = [['all', '전체'], ['unknown', '모르는 단어만'], ['off', '끄기']] as const
-const FONT_SIZES = [[0, '작게'], [1, '보통'], [2, '크게']] as const
 
 // 펼친 해석. 설정에서 테마를 바꾸고 돌아와도 그대로 있도록 앱을 닫을 때까지 기억한다.
 const openedSentences = new Map<string, ReadonlySet<string>>()
@@ -29,6 +27,7 @@ function Characters({ work, episodeNo }: { work: Work; episodeNo: number }) {
 
 export function Reader({ work, episode, data }: { work: Work; episode: Episode; data: ReaderData }) {
   const db = useDb()
+  const navigate = useNavigate()
   const { episodes, glosses, known, preferences, positions, completed } = data
   const page = useRef<HTMLElement>(null)
   const panel = useRef<HTMLElement>(null)
@@ -38,7 +37,26 @@ export function Reader({ work, episode, data }: { work: Work; episode: Episode; 
   const [word, setWord] = useState<{ sentenceId: string; index: number; gloss: Gloss } | null>(null)
   const [wordOpen, setWordOpen] = useState(false)
 
-  const move = (sentenceId: string) => void savePosition(db, work.id, episode.id, sentenceId)
+  // 마친 뒤에는 위치를 저장하지 않는다. 다시 읽을 때 처음부터 열리게 둔다.
+  const finished = useRef(false)
+  const [failed, setFailed] = useState(false)
+  const done = completed.has(episode.id)
+  const nextNo = nextEpisodeNo(episodes, completed)
+  async function finish() {
+    finished.current = true
+    try {
+      await completeEpisode(db, work.id, episode.id)
+      openedSentences.delete(episode.id)
+      await navigate(`/reader/${work.id}/${episode.episode_no}/done`)
+    } catch {
+      finished.current = false
+      setFailed(true)
+    }
+  }
+
+  const move = (sentenceId: string) => {
+    if (!finished.current) void savePosition(db, work.id, episode.id, sentenceId)
+  }
   const position = positions.get(episode.id)
   useReadingPosition(page, position, move)
   useEffect(() => {
@@ -155,7 +173,7 @@ export function Reader({ work, episode, data }: { work: Work; episode: Episode; 
           </div>
         </details>
 
-        <div className={`txt z${preferences.fontSize}`}>
+        <div className={`txt z${preferences.fontSize} g${preferences.lineSpacing}`}>
           {episode.sentences.map((sentence) => (
             <SentenceBlock
               key={sentence.id}
@@ -171,10 +189,30 @@ export function Reader({ work, episode, data }: { work: Work; episode: Episode; 
           ))}
         </div>
         <footer className="end">
-          <p>여기까지가 제{episode.episode_no}회입니다.</p>
-          <Link className="btn ghost" to="/library">
-            서재로
-          </Link>
+          {done ? (
+            <>
+              <p>이미 읽은 쪽입니다.</p>
+              {completed.size < episodes.length ? (
+                <Link className="btn" to={`/reader/${work.id}/${nextNo}`}>
+                  제{nextNo}회 읽기
+                </Link>
+              ) : (
+                <Link className="btn" to="/">
+                  홈으로
+                </Link>
+              )}
+            </>
+          ) : (
+            <>
+              <p>여기까지가 오늘의 한 쪽입니다.</p>
+              <button type="button" className="btn big" onClick={() => void finish()}>
+                오늘 한 쪽 완료
+              </button>
+            </>
+          )}
+          <p className="error" role="alert">
+            {failed && '기록을 저장하지 못했습니다. 다시 눌러 주세요.'}
+          </p>
         </footer>
       </article>
 

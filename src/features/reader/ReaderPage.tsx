@@ -3,22 +3,19 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { EmptyState } from '../../components/EmptyState.tsx'
 import { type BungakuDb, useDb } from '../../data/db.ts'
-import { latestReading } from '../../data/records.ts'
+import { loadWork } from '../../data/records.ts'
 import { saveWork } from '../../data/works.ts'
 import { readPreferences } from '../../domain/preferences.ts'
 import { nextEpisodeNo, wordKey } from '../../domain/reading.ts'
 import { Reader } from './Reader.tsx'
 
 async function loadReader(db: BungakuDb, workId: string) {
-  const [work, episodes, glosses, known, settings, reading] = await Promise.all([
-    db.works.get(workId),
-    db.episodes.where('work_id').equals(workId).sortBy('episode_no'),
+  const [{ work, episodes, progress, completed }, glosses, known, settings] = await Promise.all([
+    loadWork(db, workId),
     db.glosses.where('work_id').equals(workId).toArray(),
     db.known_words.toArray(),
     db.settings.get('me'),
-    latestReading(db, workId),
   ])
-  const progress = reading ? await db.progress.where('reading_id').equals(reading.id).toArray() : []
   return {
     work,
     episodes,
@@ -26,7 +23,7 @@ async function loadReader(db: BungakuDb, workId: string) {
     known: new Set(known.filter((w) => w.is_known).map(wordKey)),
     preferences: readPreferences(settings?.preferences),
     positions: new Map(progress.map((p) => [p.episode_id, p.last_sentence_id])),
-    completed: new Set(progress.filter((p) => p.completed_at).map((p) => p.episode_id)),
+    completed,
   }
 }
 export type ReaderData = Awaited<ReturnType<typeof loadReader>>

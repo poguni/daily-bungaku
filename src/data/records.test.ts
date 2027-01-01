@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
-import { expect, test, vi } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 import { openDb } from './db.ts'
-import { latestReading, savePosition, setKnown, updatePreferences } from './records.ts'
+import { completeEpisode, latestReading, loadWork, recentWorkId, savePosition, setKnown, updatePreferences } from './records.ts'
 import { saveWork, syncWorks } from './works.ts'
 
 const server = vi.hoisted(() => ({ tables: {} as Record<string, unknown[]>, error: null as Error | null, calls: [] as string[] }))
@@ -20,6 +20,8 @@ vi.mock('./supabase.ts', () => ({
     },
   },
 }))
+
+afterEach(() => void vi.useRealTimers())
 
 let users = 0
 const newDb = () => openDb(`user-${++users}`)
@@ -50,6 +52,39 @@ test('위치를 다시 저장해도 완료 기록은 남는다', async () => {
   await db.progress.update([id, 'e1'], { completed_at: '2027-01-01', read_date: '2027-01-01' })
   await savePosition(db, 'w1', 'e1', 's2')
   expect(await db.progress.get([id, 'e1'])).toMatchObject({ last_sentence_id: 's2', completed_at: '2027-01-01' })
+})
+
+test('새벽에 마치면 전날 기록이 되고, 다시 마쳐도 처음 기록을 지킨다', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 2, 3, 59) })
+  const db = newDb()
+  await savePosition(db, 'w1', 'e1', 's2')
+  await completeEpisode(db, 'w1', 'e1')
+  const { id } = (await latestReading(db, 'w1'))!
+  const first = (await db.progress.get([id, 'e1']))!
+  expect(first).toMatchObject({ read_date: '2027-01-01', last_sentence_id: null })
+
+  vi.setSystemTime(new Date(2027, 0, 2, 4, 0))
+  await completeEpisode(db, 'w1', 'e1')
+  expect(await db.progress.get([id, 'e1'])).toMatchObject({ read_date: '2027-01-01', completed_at: first.completed_at })
+  await savePosition(db, 'w1', 'e2', 's9')
+  await completeEpisode(db, 'w1', 'e2')
+  expect(await db.progress.get([id, 'e2'])).toMatchObject({ read_date: '2027-01-02' })
+  expect((await loadWork(db, 'w1')).completed).toEqual(new Set(['e1', 'e2']))
+})
+
+test('가장 최근에 읽은 작품을 찾고, 기기에 없는 작품은 건너뛴다', async () => {
+  const db = newDb()
+  expect(await recentWorkId(db)).toBeUndefined()
+  await db.saved.bulkPut(['w1', 'w2'].map((work_id) => ({ work_id, content_version: 1 })))
+  vi.useFakeTimers({ toFake: ['Date'] })
+  for (const [i, work] of ['w1', 'w2', 'w3'].entries()) {
+    vi.setSystemTime(new Date(2027, 0, 1 + i))
+    await savePosition(db, work, `${work}-e1`, 's1')
+  }
+  expect(await recentWorkId(db)).toBe('w2')
+  vi.setSystemTime(new Date(2027, 0, 9))
+  await savePosition(db, 'w1', 'w1-e1', 's2')
+  expect(await recentWorkId(db)).toBe('w1')
 })
 
 test('사용자마다 기록이 나뉜다', async () => {

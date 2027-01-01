@@ -2,6 +2,7 @@ import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { NavRail } from '../components/NavRail.tsx'
 import { HomePage } from '../features/home/HomePage.tsx'
 import { LibraryPage } from '../features/library/LibraryPage.tsx'
+import { DonePage } from '../features/reader/DonePage.tsx'
 import { ReaderPage } from '../features/reader/ReaderPage.tsx'
 import { ReviewPage } from '../features/review/ReviewPage.tsx'
 import { SettingsPage } from '../features/settings/SettingsPage.tsx'
@@ -26,6 +27,7 @@ export function App() {
         <Route index element={<HomePage />} />
         <Route path="library" element={<LibraryPage />} />
         <Route path="reader/:workId/:episodeNo?" element={<ReaderPage />} />
+        <Route path="reader/:workId/:episodeNo/done" element={<DonePage />} />
         <Route path="review" element={<ReviewPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
