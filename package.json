@@ -22,6 +22,7 @@
     "@fontsource/kaisei-decol": "^6.0.1",
     "@fontsource/klee-one": "^6.0.1",
     "@fontsource/shippori-mincho": "^6.0.1",
+    "@sglkc/kuromoji": "^1.1.0",
     "@supabase/supabase-js": "^2.121.0",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",

@@ -158,7 +158,7 @@ export function readAozora(file: string): AozoraText {
       }
       const ruby = /^《([^《》]+)》/.exec(rest)
       if (ruby) {
-        const from: number = bar ?? baseStart(cells)
+        const from: number = bar ?? baseStart(cells, rubies.at(-1)?.to ?? 0)
         if (from < cells.length) rubies.push({ from, to: cells.length, reading: replaceGaiji(ruby[1]) })
         else keep(ruby[0], '후리가나가 붙을 글자가 없습니다.')
         bar = null
@@ -187,12 +187,12 @@ export function readAozora(file: string): AozoraText {
   return result
 }
 
-/** ｜가 없을 때 후리가나가 붙는 글자의 시작 */
-function baseStart(cells: { s: string; gaiji?: true }[]) {
+/** ｜가 없을 때 후리가나가 붙는 글자의 시작. 앞 후리가나가 끝난 자리(min)를 넘지 않는다 */
+function baseStart(cells: { s: string; gaiji?: true }[], min: number) {
   const kindOf = ({ s, gaiji }: { s: string; gaiji?: true }) =>
     gaiji ? 0 : [...s].length === 1 ? CHAR_KINDS.findIndex((kind) => kind.test(s)) : -1
   let start = cells.length
-  const kind = start > 0 ? kindOf(cells[start - 1]) : -1
-  if (kind >= 0) while (start > 0 && kindOf(cells[start - 1]) === kind) start--
+  const kind = start > min ? kindOf(cells[start - 1]) : -1
+  if (kind >= 0) while (start > min && kindOf(cells[start - 1]) === kind) start--
   return start
 }

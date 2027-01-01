@@ -119,3 +119,11 @@ test('본문만 붙여 넣으면 첫 문단을 지키고, 본문 속 구분선�
   const line = '-'.repeat(30)
   expect(readAozora(file(`\u3000山。\n${line}\n\u3000川。`)).text).toBe(`\u3000山。\n${line}\n\u3000川。`)
 })
+
+test('잇달아 나온 후리가나는 앞 후리가나가 끝난 곳부터 붙는다', () => {
+  const { rubies } = readAozora('或朝《あるあさ》洞穴《ほらあな》から')
+  expect(rubies).toEqual([
+    { start: 0, base: '或朝', reading: 'あるあさ' },
+    { start: 2, base: '洞穴', reading: 'ほらあな' },
+  ])
+})
